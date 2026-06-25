@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freshify | Coded by Mustafa Özbezek</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+       GLOBAL RESETS & TYPOGRAPHY
+       ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0d0a1e;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1,
+        h2,
+        h3,
+        .bebas {
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 0.05em;
+            line-height: 1;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ==========================================================================
+       FIXED BACKGROUNDS (FOR HERO CROSSFADE)
+       ========================================================================== */
+        #bg-a,
+        #bg-b {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            transition: opacity 0.85s ease;
+        }
+
+        #bg-a {
+            opacity: 1;
+        }
+
+        #bg-b {
+            opacity: 0;
+        }
+
+        /* ==========================================================================
+       NAVIGATION
+       ========================================================================== */
+        nav.site-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 200;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 32px 60px;
+        }
+
+        .nav-logo {
+            font-weight: 600;
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-pill {
+            display: flex;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 50px;
+            padding: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-pill a {
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .nav-pill a:hover {
+            color: #fff;
+        }
+
+        .nav-pill a.active {
+            background: #ffffff;
+            color: #0d0a1e;
+        }
+
+        .nav-user {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .nav-user:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-user svg {
+            width: 16px;
+            height: 16px;
+            fill: #fff;
+        }
+
+        /* ==========================================================================
+       HERO SECTION & SLIDER
+       ========================================================================== */
+        .hero {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        /* Hero Elements */
+        .title-anim {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .title-anim h1 {
+            font-size: clamp(100px, 15.5vw, 230px);
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .bowl-anim {
+            position: relative;
+            z-index: 3;
+            margin-top: -5vh;
+            /* Slightly above center */
+        }
+
+        .bowl-anim img {
+            width: clamp(280px, 37vw, 550px);
+            filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.4));
+        }
+
+        .ingredient {
+            position: absolute;
+            z-index: 4;
+            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.25));
+        }
+
+        .ing-1 {
+            width: clamp(90px, 10vw, 148px);
+            top: 11%;
+            left: 7%;
+        }
+
+        .ing-2 {
+            width: clamp(80px, 9vw, 130px);
+            top: 8%;
+            right: 8%;
+        }
+
+        .ing-3 {
+            width: clamp(65px, 7vw, 105px);
+            bottom: 20%;
+            right: 22%;
+        }
+
+        /* Content Block */
+        .content-anim {
+            position: absolute;
+            bottom: 62px;
+            left: 60px;
+            max-width: 340px;
+            z-index: 5;
+        }
+
+        .content-anim h3 {
+            font-size: 32px;
+            margin-bottom: 12px;
+            letter-spacing: 0.02em;
+        }
+
+        .content-anim p {
+            font-size: 15px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.75);
+            font-weight: 300;
+        }
+
+        /* Slider Controls */
+        .slide-nav {
+            position: absolute;
+            bottom: 58px;
+            right: 58px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            z-index: 20;
+        }
+
+        .slide-counter {
+            font-weight: 500;
+            font-size: 15px;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #fff;
+        }
+
+        .nav-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Scroll Hint */
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.6);
+            z-index: 20;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .scroll-hint:hover {
+            color: #fff;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(6px);
+            }
+        }
+
+        .scroll-hint svg {
+            width: 14px;
+            height: 14px;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        /* ==========================================================================
+       ANIMATION SYSTEM (IMPLEMENTED EXACTLY)
+       ========================================================================== */
+        .anim {
+            opacity: 0;
+            transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.55s ease;
+        }
+
+        .ingredient.anim {
+            transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
+        }
+
+        .ing-1 {
+            transform: rotate(-20deg);
+        }
+
+        .ing-2 {
+            transform: rotate(15deg);
+        }
+
+        .ing-3 {
+            transform: rotate(-12deg);
+        }
+
+        /* ACTIVE */
+        .slide.active .title-anim {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide.active .bowl-anim {
+            opacity: 1;
+            transform: translateX(0) rotate(0deg);
+        }
+
+        .slide.active .content-anim {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide.active .ing-1 {
+            opacity: 1;
+            transform: rotate(-20deg) translateY(0);
+        }
+
+        .slide.active .ing-2 {
+            opacity: 1;
+            transform: rotate(15deg) translateY(0);
+        }
+
+        .slide.active .ing-3 {
+            opacity: 1;
+            transform: rotate(-12deg) translateY(0);
+        }
+
+        .slide.active .title-anim {
+            transition-delay: 0s;
+        }
+
+        .slide.active .content-anim {
+            transition-delay: 0.04s;
+        }
+
+        .slide.active .bowl-anim {
+            transition-delay: 0.07s;
+        }
+
+        .slide.active .ing-1 {
+            transition-delay: 0.3s;
+        }
+
+        .slide.active .ing-2 {
+            transition-delay: 0.38s;
+        }
+
+        .slide.active .ing-3 {
+            transition-delay: 0.46s;
+        }
+
+        /* ENTER RIGHT */
+        .slide.enter-right .title-anim {
+            opacity: 0;
+            transform: translateX(65vw);
+        }
+
+        .slide.enter-right .bowl-anim {
+            opacity: 0;
+            transform: translateX(72vw) rotate(35deg);
+        }
+
+        .slide.enter-right .content-anim {
+            opacity: 0;
+            transform: translateX(55vw);
+        }
+
+        .slide.enter-right .ing-1 {
+            opacity: 0;
+            transform: rotate(-20deg) translateY(-90vh);
+        }
+
+        .slide.enter-right .ing-2 {
+            opacity: 0;
+            transform: rotate(15deg) translateY(-90vh);
+        }
+
+        .slide.enter-right .ing-3 {
+            opacity: 0;
+            transform: rotate(-12deg) translateY(-90vh);
+        }
+
+        /* ENTER LEFT */
+        .slide.enter-left .title-anim {
+            opacity: 0;
+            transform: translateX(-65vw);
+        }
+
+        .slide.enter-left .bowl-anim {
+            opacity: 0;
+            transform: translateX(-72vw) rotate(-35deg);
+        }
+
+        .slide.enter-left .content-anim {
+            opacity: 0;
+            transform: translateX(-55vw);
+        }
+
+        .slide.enter-left .ing-1 {
+            opacity: 0;
+            transform: rotate(-20deg) translateY(-90vh);
+        }
+
+        .slide.enter-left .ing-2 {
+            opacity: 0;
+            transform: rotate(15deg) translateY(-90vh);
+        }
+
+        .slide.enter-left .ing-3 {
+            opacity: 0;
+            transform: rotate(-12deg) translateY(-90vh);
+        }
+
+        /* EXIT LEFT */
+        .slide.exit-left .title-anim,
+        .slide.exit-left .bowl-anim,
+        .slide.exit-left .content-anim {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 1, 1), opacity 0.4s ease-in;
+        }
+
+        .slide.exit-left .ingredient.anim {
+            transition: transform 0.42s cubic-bezier(0.4, 0, 1, 1), opacity 0.32s ease-in;
+        }
+
+        .slide.exit-left .title-anim {
+            opacity: 0;
+            transform: translateX(-55vw);
+        }
+
+        .slide.exit-left .bowl-anim {
+            opacity: 0;
+            transform: translateX(-60vw) rotate(-30deg);
+        }
+
+        .slide.exit-left .content-anim {
+            opacity: 0;
+            transform: translateX(-45vw);
+        }
+
+        .slide.exit-left .ing-1 {
+            opacity: 0;
+            transform: rotate(-20deg) translateY(-110vh);
+        }
+
+        .slide.exit-left .ing-2 {
+            opacity: 0;
+            transform: rotate(15deg) translateY(-110vh);
+        }
+
+        .slide.exit-left .ing-3 {
+            opacity: 0;
+            transform: rotate(-12deg) translateY(-110vh);
+        }
+
+        /* EXIT RIGHT */
+        .slide.exit-right .title-anim,
+        .slide.exit-right .bowl-anim,
+        .slide.exit-right .content-anim {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 1, 1), opacity 0.4s ease-in;
+        }
+
+        .slide.exit-right .ingredient.anim {
+            transition: transform 0.42s cubic-bezier(0.4, 0, 1, 1), opacity 0.32s ease-in;
+        }
+
+        .slide.exit-right .title-anim {
+            opacity: 0;
+            transform: translateX(55vw);
+        }
+
+        .slide.exit-right .bowl-anim {
+            opacity: 0;
+            transform: translateX(60vw) rotate(30deg);
+        }
+
+        .slide.exit-right .content-anim {
+            opacity: 0;
+            transform: translateX(45vw);
+        }
+
+        .slide.exit-right .ing-1 {
+            opacity: 0;
+            transform: rotate(-20deg) translateY(-110vh);
+        }
+
+        .slide.exit-right .ing-2 {
+            opacity: 0;
+            transform: rotate(15deg) translateY(-110vh);
+        }
+
+        .slide.exit-right .ing-3 {
+            opacity: 0;
+            transform: rotate(-12deg) translateY(-110vh);
+        }
+
+        /* ==========================================================================
+       SECTIONS BELOW HERO
+       ========================================================================== */
+        section:not(.hero) {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ABOUT SECTION */
+        .about {
+            background-color: #0d0a1e;
+            padding: 130px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .about-pill {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.8);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .about-pill::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .about h2 {
+            font-size: clamp(60px, 8vw, 110px);
+            line-height: 0.9;
+            margin-bottom: 24px;
+        }
+
+        .about p {
+            max-width: 600px;
+            font-size: 18px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 64px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            max-width: 680px;
+            width: 100%;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-col {
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-col:not(:last-child) {
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-number {
+            font-size: 64px;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* MENU / SHOP SECTION */
+        .menu {
+            background-color: #100c24;
+            padding: 120px 60px;
+        }
+
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 64px;
+        }
+
+        .menu-header h2 {
+            font-size: clamp(50px, 6vw, 80px);
+        }
+
+        .menu-header p {
+            max-width: 300px;
+            font-size: 15px;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.6);
+            padding-bottom: 8px;
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .card {
+            border-radius: 22px;
+            min-height: 390px;
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-12px);
+        }
+
+        .card-bg {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: 22px;
+        }
+
+        .card.c-blue .card-bg {
+            background: radial-gradient(ellipse at 50% 110%, #7078A6 0%, #1c1840 100%);
+        }
+
+        .card.c-straw .card-bg {
+            background: radial-gradient(ellipse at 50% 110%, #C94040 0%, #420c0c 100%);
+        }
+
+        .card.c-choc .card-bg {
+            background: radial-gradient(ellipse at 50% 110%, #B07C40 0%, #2e1907 100%);
+        }
+
+        .card.c-black .card-bg {
+            background: radial-gradient(ellipse at 50% 110%, #8A3878 0%, #250730 100%);
+        }
+
+        .card-top {
+            text-align: center;
+        }
+
+        .card-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .card-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card-flavour {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .card-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+            padding: 20px 0;
+        }
+
+        .card-center img {
+            width: 88%;
+            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.3));
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .card:hover .card-center img {
+            transform: scale(1.08);
+        }
+
+        .card-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-price {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .card-btn {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .card:hover .card-btn {
+            background: #ffffff;
+            color: #000;
+        }
+
+        /* FOOTER (Using div for links to avoid sticky nav gotcha) */
+        footer {
+            background-color: #080613;
+            padding: 56px 60px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .foot-left {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .foot-logo {
+            font-weight: 600;
+            font-size: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .foot-tagline {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .foot-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .foot-links a {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            transition: color 0.3s ease;
+        }
+
+        .foot-links a:hover {
+            color: #fff;
+        }
+
+        .foot-right {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Scroll Reveal Classes */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-d1 {
+            transition-delay: 0.1s;
+        }
+
+        .reveal-d2 {
+            transition-delay: 0.2s;
+        }
+
+        .reveal-d3 {
+            transition-delay: 0.3s;
+        }
+
+        .reveal-d4 {
+            transition-delay: 0.4s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="bg-a"></div>
+    <div id="bg-b"></div>
+
+    <nav class="site-nav">
+        <div class="nav-logo">FRESHIFY</div>
+        <div class="nav-pill">
+            <a href="#home" class="nav-item active">Home</a>
+            <a href="#about" class="nav-item">About</a>
+            <a href="#shop" class="nav-item">Shop</a>
+            <a href="#contact" class="nav-item">Contact</a>
+        </div>
+        <div class="nav-user">
+            <svg viewBox="0 0 24 24">
+                <path
+                    d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+            </svg>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="slider" id="slider">
+
+            <div class="slide active">
+                <div class="title-anim anim">
+                    <h1 class="bebas title">BLUEBERRY</h1>
+                </div>
+                <div class="bowl-anim anim">
+                    <img src="Images/Blueberry-bowl.png" class="bowl-img" alt="Blueberry Bowl">
+                </div>
+                <img src="Images/Blueberry-1.png" class="ingredient anim ing-1" alt="Ingredient">
+                <img src="Images/Blueberry-2.png" class="ingredient anim ing-2" alt="Ingredient">
+                <img src="Images/Blueberry-3.png" class="ingredient anim ing-3" alt="Ingredient">
+                <div class="content-anim anim">
+                    <h3>Berry Pure</h3>
+                    <p>Fresh blueberries blended with almond milk, topped with chia seeds and toasted coconut flakes.
+                    </p>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="title-anim anim">
+                    <h1 class="bebas title">STRAWBY</h1>
+                </div>
+                <div class="bowl-anim anim">
+                    <img src="Images/Strawberry-bowl.png" class="bowl-img" alt="Strawberry Bowl">
+                </div>
+                <img src="Images/Strawberry-1.png" class="ingredient anim ing-1" alt="Ingredient">
+                <img src="Images/Strawberry-2.png" class="ingredient anim ing-2" alt="Ingredient">
+                <img src="Images/Strawberry-3.png" class="ingredient anim ing-3" alt="Ingredient">
+                <div class="content-anim anim">
+                    <h3>Pink Bliss</h3>
+                    <p>Sun-ripened strawberries with banana, shredded coconut and a drizzle of raw honey.</p>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="title-anim anim">
+                    <h1 class="bebas title">CHOCOLATE</h1>
+                </div>
+                <div class="bowl-anim anim">
+                    <img src="Images/Chocolate-bowl.png" class="bowl-img" alt="Chocolate Bowl">
+                </div>
+                <img src="Images/Chocolate-1.png" class="ingredient anim ing-1" alt="Ingredient">
+                <img src="Images/Chocolate-2.png" class="ingredient anim ing-2" alt="Ingredient">
+                <img src="Images/Chocolate-3.png" class="ingredient anim ing-3" alt="Ingredient">
+                <div class="content-anim anim">
+                    <h3>Cocoa Crush</h3>
+                    <p>Rich cacao smoothie base topped with sliced banana, roasted almonds and coconut flakes.</p>
+                </div>
+            </div>
+
+            <div class="slide">
+                <div class="title-anim anim">
+                    <h1 class="bebas title">BLACKBY</h1>
+                </div>
+                <div class="bowl-anim anim">
+                    <img src="Images/Blackberry-bowl.png" class="bowl-img" alt="Blackberry Bowl">
+                </div>
+                <img src="Images/Blackberry-1.png" class="ingredient anim ing-1" alt="Ingredient">
+                <img src="Images/Blackberry-2.png" class="ingredient anim ing-2" alt="Ingredient">
+                <img src="Images/Blackberry-3.png" class="ingredient anim ing-3" alt="Ingredient">
+                <div class="content-anim anim">
+                    <h3>Dark Berry</h3>
+                    <p>Wild blackberries with coconut cream, pine nuts, chia seeds and toasted almond slivers.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="slide-nav">
+            <div class="slide-counter" id="counter">01 / 04</div>
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" aria-label="Previous Slide">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </button>
+                <button class="nav-btn" id="nextBtn" aria-label="Next Slide">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 18l6-6-6-6" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <a href="#about" class="scroll-hint">
+            Discover
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6" />
+            </svg>
+        </a>
+    </section>
+
+    <section class="about" id="about">
+        <div class="about-pill reveal">CRAFTED BY MUSTAFA ÖZBEZEK</div>
+        <h2 class="reveal reveal-d1">REAL FRUIT.<br>REAL FLAVOUR.</h2>
+        <p class="reveal reveal-d2">Every bowl is built from scratch with premium whole ingredients. No fillers, no
+            shortcuts — just pure smoothie goodness in every spoonful.</p>
+
+        <div class="stats-row reveal reveal-d3">
+            <div class="stat-col">
+                <span class="stat-number bebas">100%</span>
+                <span class="stat-label">NATURAL</span>
+            </div>
+            <div class="stat-col">
+                <span class="stat-number bebas">4</span>
+                <span class="stat-label">FLAVOURS</span>
+            </div>
+            <div class="stat-col">
+                <span class="stat-number bebas">0</span>
+                <span class="stat-label">FILLERS</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="menu" id="shop">
+        <div class="menu-header reveal">
+            <h2 class="bebas">THE BOWLS</h2>
+            <p>Pick your flavour. Every bowl is handcrafted fresh to order.</p>
+        </div>
+
+        <div class="shop-grid">
+            <div class="card c-blue reveal reveal-d1">
+                <div class="card-bg"></div>
+                <div class="card-top">
+                    <span class="card-label">SMOOTHIE BOWL</span>
+                    <h4 class="card-name">Berry Pure</h4>
+                    <span class="card-flavour bebas">BLUEBERRY</span>
+                </div>
+                <div class="card-center">
+                    <img src="Images/Blueberry-bowl.png" alt="Berry Pure">
+                </div>
+                <div class="card-bottom">
+                    <span class="card-price">$14</span>
+                    <div class="card-btn">Order Now</div>
+                </div>
+            </div>
+
+            <div class="card c-straw reveal reveal-d2">
+                <div class="card-bg"></div>
+                <div class="card-top">
+                    <span class="card-label">SMOOTHIE BOWL</span>
+                    <h4 class="card-name">Pink Bliss</h4>
+                    <span class="card-flavour bebas">STRAWBERRY</span>
+                </div>
+                <div class="card-center">
+                    <img src="Images/Strawberry-bowl.png" alt="Pink Bliss">
+                </div>
+                <div class="card-bottom">
+                    <span class="card-price">$15</span>
+                    <div class="card-btn">Order Now</div>
+                </div>
+            </div>
+
+            <div class="card c-choc reveal reveal-d3">
+                <div class="card-bg"></div>
+                <div class="card-top">
+                    <span class="card-label">SMOOTHIE BOWL</span>
+                    <h4 class="card-name">Cocoa Crush</h4>
+                    <span class="card-flavour bebas">CHOCOLATE</span>
+                </div>
+                <div class="card-center">
+                    <img src="Images/Chocolate-bowl.png" alt="Cocoa Crush">
+                </div>
+                <div class="card-bottom">
+                    <span class="card-price">$13</span>
+                    <div class="card-btn">Order Now</div>
+                </div>
+            </div>
+
+            <div class="card c-black reveal reveal-d4">
+                <div class="card-bg"></div>
+                <div class="card-top">
+                    <span class="card-label">SMOOTHIE BOWL</span>
+                    <h4 class="card-name">Dark Berry</h4>
+                    <span class="card-flavour bebas">BLACKBERRY</span>
+                </div>
+                <div class="card-center">
+                    <img src="Images/Blackberry-bowl.png" alt="Dark Berry">
+                </div>
+                <div class="card-bottom">
+                    <span class="card-price">$16</span>
+                    <div class="card-btn">Order Now</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="foot-left">
+            <div class="foot-logo">FRESHIFY</div>
+            <div class="foot-tagline">Made with love by Mustafa Özbezek & real blueberries.</div>
+        </div>
+
+        <div class="foot-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#shop">Shop</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+        <div class="foot-right">
+            © 2026 Developed by Mustafa Özbezek. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // --- HERO SLIDER LOGIC ---
+        const slides = document.querySelectorAll('.slide');
+        const counterEl = document.getElementById('counter');
+        const bgA = document.getElementById('bg-a');
+        const bgB = document.getElementById('bg-b');
+
+        let current = 0;
+        let animating = false;
+        let activeBg = 'a';
+
+        const backgrounds = [
+            'radial-gradient(ellipse at 50% 50%, #7078A6 0%, #2E2951 100%)', // Blueberry
+            'radial-gradient(ellipse at 50% 50%, #C94040 0%, #6B1515 100%)', // Strawberry
+            'radial-gradient(ellipse at 50% 50%, #B07C40 0%, #4A2A10 100%)', // Chocolate
+            'radial-gradient(ellipse at 50% 50%, #8A3878 0%, #3A0F50 100%)'  // Blackberry
+        ];
+
+        // Initialize first background
+        bgA.style.background = backgrounds[0];
+
+        function updateCounter(index) {
+            counterEl.textContent = `0${index + 1} / 0${slides.length}`;
+        }
+
+        function setBackground(index) {
+            const grad = backgrounds[index];
+            if (activeBg === 'a') {
+                bgB.style.background = grad;
+                bgB.style.opacity = '1';
+                bgA.style.opacity = '0';
+                activeBg = 'b';
+            } else {
+                bgA.style.background = grad;
+                bgA.style.opacity = '1';
+                bgB.style.opacity = '0';
+                activeBg = 'a';
+            }
+        }
+
+        function goTo(next, direction) {
+            if (animating || next === current) return;
+            animating = true;
+
+            const currSlide = slides[current];
+            const nextSlide = slides[next];
+            const enterClass = direction === 'next' ? 'enter-right' : 'enter-left';
+            const exitClass = direction === 'next' ? 'exit-left' : 'exit-right';
+
+            // 1. Disable transitions, snap incoming to off-screen start position
+            const anims = nextSlide.querySelectorAll('.anim');
+            anims.forEach(el => el.style.transition = 'none');
+            nextSlide.classList.remove('active', 'exit-left', 'exit-right');
+            nextSlide.classList.add(enterClass);
+
+            // 2. Force layout reflow so browser registers the starting position
+            void nextSlide.offsetHeight;
+
+            // 3. Re-enable transitions then trigger animations on next frame
+            requestAnimationFrame(() => {
+                anims.forEach(el => el.style.transition = '');
+
+                currSlide.classList.remove('active');
+                currSlide.classList.add(exitClass);
+
+                nextSlide.classList.remove(enterClass);
+                nextSlide.classList.add('active');
+
+                setBackground(next);
+                updateCounter(next);
+
+                current = next;
+
+                // Clear exit class and unlock animation after duration
+                setTimeout(() => {
+                    currSlide.classList.remove(exitClass);
+                    animating = false;
+                }, 850);
+            });
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            const next = (current + 1) % slides.length;
+            goTo(next, 'next');
+        });
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            const next = (current - 1 + slides.length) % slides.length;
+            goTo(next, 'prev');
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                goTo((current + 1) % slides.length, 'next');
+            } else if (e.key === 'ArrowLeft') {
+                goTo((current - 1 + slides.length) % slides.length, 'prev');
+            }
+        });
+
+
+        // --- SCROLL REVEAL LOGIC ---
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
+
+        const revealOnScroll = new IntersectionObserver(function (entries, observer) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, revealOptions);
+
+        revealElements.forEach(el => revealOnScroll.observe(el));
+
+
+        // --- SCROLL SPY FOR NAV PILLS ---
+        const sections = document.querySelectorAll('section, footer');
+        const navItems = document.querySelectorAll('.nav-pill a');
+
+        window.addEventListener('scroll', () => {
+            let currentSection = '';
+            const scrollPos = window.scrollY + 150; // Offset for header
+
+            sections.forEach(sec => {
+                if (sec.offsetTop <= scrollPos) {
+                    currentSection = sec.getAttribute('id');
+                }
+            });
+
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === `#${currentSection}`) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+    </script>
+</body>
+
+</html>
